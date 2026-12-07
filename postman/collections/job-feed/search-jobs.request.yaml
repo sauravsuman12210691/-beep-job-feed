@@ -1,0 +1,23 @@
+$kind: http-request
+name: Search jobs
+method: GET
+url: '{{base_url}}/jobs?city=Pune&q=analyst'
+queryParams:
+  - key: city
+    value: Pune
+  - key: q
+    value: analyst
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns matching jobs newest first", () => {
+        pm.response.to.have.status(200);
+        const jobs = pm.response.json();
+        pm.expect(jobs).to.be.an("array").that.is.not.empty;
+        jobs.forEach((job, i) => {
+          pm.expect(job.city).to.equal("Pune");
+          pm.expect(job.title.toLowerCase()).to.include("analyst");
+          if (i > 0) pm.expect(jobs[i - 1].posted_on >= job.posted_on).to.equal(true);
+        });
+      });
